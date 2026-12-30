@@ -6,6 +6,7 @@ import sys
 import time
 
 from telegram import Update
+from telegram.error import InvalidToken
 from telegram.ext import Application, CommandHandler, ContextTypes
 
 logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s", level=logging.INFO)
@@ -98,7 +99,11 @@ def main() -> None:
     if not token:
         sys.exit("BOT_TOKEN is not set. Add it in the service's Variables tab.")
     log.info("Bot is starting with polling")
-    build_app(token).run_polling(allowed_updates=[Update.MESSAGE])
+    try:
+        build_app(token).run_polling(allowed_updates=[Update.MESSAGE])
+    except InvalidToken:
+        # The library's error message includes the token, so don't let it reach the logs.
+        sys.exit("Telegram rejected BOT_TOKEN. Get a new one from @BotFather.")
 
 
 if __name__ == "__main__":
